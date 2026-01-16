@@ -1,0 +1,46 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00B5FF">
+        <animate attributeName="stop-color" values="#00B5FF;#5E76FF;#7C3AED;#00B5FF" dur="8s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="50%" stop-color="#5E76FF">
+        <animate attributeName="stop-color" values="#5E76FF;#7C3AED;#00B5FF;#5E76FF" dur="8s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="100%" stop-color="#7C3AED">
+        <animate attributeName="stop-color" values="#7C3AED;#00B5FF;#5E76FF;#7C3AED" dur="8s" repeatCount="indefinite"/>
+      </stop>
+    </linearGradient>
+    <linearGradient id="g2" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" from="0 128 128" to="360 128 128" dur="20s" repeatCount="indefinite"/>
+    <circle cx="128" cy="128" r="90" fill="none" stroke="url(#g1)" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="128" cy="128" r="72" fill="none" stroke="url(#g2)" stroke-width="10" stroke-linecap="round"/>
+    <g stroke="url(#g2)" stroke-width="4" stroke-linecap="round" opacity="0.9">
+      <path d="M80 116 Q 104 100 128 116"/>
+      <path d="M176 140 Q 152 156 128 140"/>
+      <path d="M116 80 Q 132 104 116 128"/>
+      <path d="M140 176 Q 124 152 140 128"/>
+      <path d="M92 150 Q 110 160 120 170"/>
+      <path d="M164 106 Q 146 96 136 86"/>
+    </g>
+    <g>
+      <circle cx="60" cy="128" r="10" fill="url(#nodeGlow)"/>
+      <circle cx="196" cy="128" r="10" fill="url(#nodeGlow)"/>
+      <circle cx="128" cy="60" r="10" fill="url(#nodeGlow)"/>
+      <circle cx="128" cy="196" r="10" fill="url(#nodeGlow)"/>
+      <circle cx="60" cy="128" r="6" fill="url(#g2)"/>
+      <circle cx="196" cy="128" r="6" fill="url(#g2)"/>
+      <circle cx="128" cy="60" r="6" fill="url(#g2)"/>
+      <circle cx="128" cy="196" r="6" fill="url(#g2)"/>
+    </g>
+  </g>
+</svg>

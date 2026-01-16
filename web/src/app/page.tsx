@@ -1,6 +1,10 @@
 "use client";
 
-import { FormEvent, useEffect, useState, useRef, useMemo } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
+import type { FormEvent, ChangeEvent } from "react";
+import Image from "next/image";
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { 
   Send, 
   Menu, 
@@ -12,6 +16,52 @@ import {
 import type { Conversation, Message, Theme } from "./components/types";
 import { Sidebar } from "./components/Sidebar";
 import { Snow } from "./components/Snow";
+
+const markdownComponents: Components = {
+  h1: ({ node, ...props }) => (
+    <h1 className="text-2xl font-bold mb-4 mt-6 first:mt-0 text-blue-600 dark:text-blue-400" {...props} />
+  ),
+  h2: ({ node, ...props }) => (
+    <h2 className="text-xl font-bold mb-3 mt-5 first:mt-0 text-gray-800 dark:text-gray-100" {...props} />
+  ),
+  h3: ({ node, ...props }) => (
+    <h3 className="text-lg font-bold mb-2 mt-4 first:mt-0" {...props} />
+  ),
+  p: ({ node, ...props }) => (
+    <p className="mb-4 last:mb-0 leading-7" {...props} />
+  ),
+  ul: ({ node, ...props }) => (
+    <ul className="list-disc pl-5 mb-4 space-y-1" {...props} />
+  ),
+  ol: ({ node, ...props }) => (
+    <ol className="list-decimal pl-5 mb-4 space-y-1" {...props} />
+  ),
+  li: ({ node, ...props }) => (
+    <li className="pl-1" {...props} />
+  ),
+  strong: ({ node, ...props }) => (
+    <strong className="font-semibold text-blue-600 dark:text-blue-400" {...props} />
+  ),
+  blockquote: ({ node, ...props }) => (
+    <blockquote className="border-l-4 border-gray-300 dark:border-gray-600 pl-4 italic my-4 text-gray-600 dark:text-gray-300" {...props} />
+  ),
+  pre: ({ node, ...props }) => (
+    <pre className="bg-gray-100 dark:bg-gray-800 p-4 rounded-lg overflow-x-auto my-4 text-sm" {...props} />
+  ),
+  code: ({ node, className, ...props }) => {
+    const isInline = !String(className || "").includes("language-");
+    return isInline
+      ? (
+        <code className="bg-black/5 dark:bg-white/10 px-1.5 py-0.5 rounded text-sm font-mono text-pink-600 dark:text-pink-400" {...props} />
+      )
+      : (
+        <code className="font-mono text-sm" {...props} />
+      );
+  },
+  a: ({ node, ...props }) => (
+    <a className="text-blue-500 hover:underline" target="_blank" rel="noopener noreferrer" {...props} />
+  ),
+};
 
 export default function Home() {
   const [conversations, setConversations] = useState<Conversation[]>([
@@ -38,6 +88,9 @@ export default function Home() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>("light");
   const [showSnow, setShowSnow] = useState(true);
+  const [userName, setUserName] = useState("You");
+  const [userAvatar, setUserAvatar] = useState<string | null>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -87,6 +140,16 @@ export default function Home() {
     }
   }, []);
 
+  useEffect(() => {
+    try {
+      const name = localStorage.getItem("oak_bot_user_name");
+      const avatar = localStorage.getItem("oak_bot_user_avatar");
+      if (name) setUserName(name);
+      if (avatar) setUserAvatar(avatar);
+    } catch (e) {
+    }
+  }, []);
+
   // Persist conversations to localStorage
   useEffect(() => {
     localStorage.setItem("oak_bot_conversations", JSON.stringify(conversations));
@@ -96,6 +159,18 @@ export default function Home() {
   useEffect(() => {
     localStorage.setItem("oak_bot_active_id", activeConversationId);
   }, [activeConversationId]);
+
+  useEffect(() => {
+    localStorage.setItem("oak_bot_user_name", userName);
+  }, [userName]);
+
+  useEffect(() => {
+    if (userAvatar) {
+      localStorage.setItem("oak_bot_user_avatar", userAvatar);
+    } else {
+      localStorage.removeItem("oak_bot_user_avatar");
+    }
+  }, [userAvatar]);
 
   const activeConversation = useMemo(
     () =>
@@ -268,6 +343,17 @@ export default function Home() {
     setActiveConversationId(id);
   }
 
+  function handleAvatarFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result;
+      if (typeof result === "string") setUserAvatar(result);
+    };
+    reader.readAsDataURL(file);
+  }
+
   function handleDeleteConversation(id: string) {
     setConversations((prev) => {
       if (prev.length <= 1) {
@@ -324,8 +410,19 @@ export default function Home() {
               </button>
             )}
             <div className="flex items-center gap-2 text-lg font-medium text-[var(--foreground)]">
-              <span>Oak Bot</span>
-              <Sparkles className="w-4 h-4 text-yellow-500" />
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center ring-1 logo-appear logo-hover ${
+                theme === "dark" ? "bg-white/5 ring-white/10" : "bg-white ring-black/5"
+              }`}>
+                <Image
+                  src={theme === "dark" ? "/ai-o-dark.svg" : "/ai-o-light.svg"}
+                  alt="Oak Bot Logo"
+                  width={36}
+                  height={36}
+                  priority
+                  className="w-9 h-9 object-contain"
+                />
+              </div>
+              <span className="oakbot-title">Oak Bot</span>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -336,8 +433,88 @@ export default function Home() {
             >
               <History className="w-5 h-5" />
             </button>
-            <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-medium">
-              U
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setProfileOpen((prev) => !prev)}
+                className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-black/5"
+              >
+                {userAvatar ? (
+                  <img src={userAvatar} className="w-8 h-8 object-cover" />
+                ) : (
+                  <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-medium">
+                    {userName?.trim()?.[0]?.toUpperCase() || "U"}
+                  </div>
+                )}
+              </button>
+              {profileOpen && (
+                <div
+                  className={`absolute right-0 mt-2 w-64 rounded-xl p-3 shadow-lg border ${
+                    theme === "dark"
+                      ? "bg-slate-800/95 border-white/20"
+                      : "bg-white border-gray-200"
+                  }`}
+                >
+                  <div className="flex items-center gap-3 mb-3">
+                    <label
+                      htmlFor="avatar-upload"
+                      className="relative w-10 h-10 rounded-full overflow-hidden ring-1 ring-black/5 cursor-pointer group"
+                    >
+                      {userAvatar ? (
+                        <>
+                          <img src={userAvatar} className="w-10 h-10 object-cover" />
+                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                            <ImageIcon className="w-4 h-4 text-white" />
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-medium">
+                            {userName?.trim()?.[0]?.toUpperCase() || "U"}
+                          </div>
+                          <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                            <ImageIcon className="w-4 h-4 text-white" />
+                          </div>
+                        </>
+                      )}
+                    </label>
+                    <div className="text-sm font-medium text-[var(--foreground)]">
+                      {userName || "You"}
+                    </div>
+                  </div>
+                  <input
+                    type="text"
+                    value={userName}
+                    onChange={(e) => setUserName(e.target.value)}
+                    placeholder="ชื่อที่จะแสดง"
+                    className="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-black/10 text-[var(--foreground)] text-sm"
+                  />
+                  <div className="mt-2">
+                    <input
+                      id="avatar-upload"
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarFile}
+                      className="hidden"
+                    />
+                    <label
+                      htmlFor="avatar-upload"
+                      className="inline-block text-xs text-blue-600 hover:underline cursor-pointer"
+                    >
+                      เปลี่ยนรูปโปรไฟล์
+                    </label>
+                  </div>
+                  <div className="mt-3 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setProfileOpen(false)}
+                      className="px-3 py-1 rounded-md bg-blue-600 text-white text-xs"
+                    >
+                      บันทึก
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </header>
@@ -368,7 +545,7 @@ export default function Home() {
                 {/* Message Bubble */}
                 <div className={`flex flex-col max-w-[80%] ${msg.role === "user" ? "items-end" : "items-start"}`}>
                   <div className="font-medium text-sm text-[var(--foreground)] mb-1">
-                    {msg.role === "assistant" ? "Oak Bot" : "You"}
+                    {msg.role === "assistant" ? "Oak Bot" : userName || "You"}
                   </div>
                   {msg.role === "user" ? (
                     <div
@@ -381,12 +558,13 @@ export default function Home() {
                       {msg.content}
                     </div>
                   ) : (
-                    <div className="text-[0.95rem] leading-7 text-[var(--foreground)] pr-4">
-                      {msg.content.split(/\n\n+/).map((paragraph, idx) => (
-                        <p key={idx} className="mb-4 last:mb-0 whitespace-pre-wrap">
-                          {paragraph}
-                        </p>
-                      ))}
+                    <div className="text-[0.95rem] leading-7 text-[var(--foreground)] pr-4 markdown-content">
+                      <ReactMarkdown
+                        remarkPlugins={[remarkGfm]}
+                        components={markdownComponents}
+                      >
+                        {msg.content}
+                      </ReactMarkdown>
                     </div>
                   )}
                 </div>
@@ -424,13 +602,14 @@ export default function Home() {
               <textarea
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="ถาม Oak Bot เกี่ยวกับเอกสารของคุณ..."
+                placeholder={isThinking ? "Oak Bot กำลังตอบ โปรดรอ..." : "ถาม Oak Bot เกี่ยวกับเอกสารของคุณ..."}
                 rows={1}
-                className="w-full bg-transparent border-none px-6 py-4 pr-14 resize-none outline-none text-[var(--foreground)] placeholder:text-gray-500 max-h-32"
+                className={`w-full bg-transparent border-none px-6 py-4 pr-14 resize-none outline-none text-[var(--foreground)] placeholder:text-gray-500 max-h-32 ${isThinking ? "opacity-70 cursor-not-allowed" : ""}`}
+                disabled={isThinking}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
-                    handleSubmit(e);
+                    if (!isThinking) handleSubmit(e);
                   }
                 }}
               />
@@ -450,10 +629,18 @@ export default function Home() {
                 >
                   <Mic className="w-5 h-5" />
                 </button>
-                {input.trim() && (
+                {input.trim() && !isThinking && (
                   <button 
                     type="submit" 
                     className="p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors"
+                  >
+                    <Send className="w-4 h-4" />
+                  </button>
+                )}
+                {isThinking && (
+                  <button 
+                    type="button" 
+                    className="p-2 bg-gray-300 text-white rounded-full cursor-not-allowed"
                   >
                     <Send className="w-4 h-4" />
                   </button>

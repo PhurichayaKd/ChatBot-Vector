@@ -1,0 +1,42 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="gd1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8BE9FD">
+        <animate attributeName="stop-color" values="#8BE9FD;#A78BFA;#60A5FA;#8BE9FD" dur="8s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="50%" stop-color="#A78BFA">
+        <animate attributeName="stop-color" values="#A78BFA;#60A5FA;#8BE9FD;#A78BFA" dur="8s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="100%" stop-color="#60A5FA">
+        <animate attributeName="stop-color" values="#60A5FA;#8BE9FD;#A78BFA;#60A5FA" dur="8s" repeatCount="indefinite"/>
+      </stop>
+    </linearGradient>
+    <radialGradient id="dGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#A7F3D0" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#A7F3D0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" from="0 128 128" to="360 128 128" dur="20s" repeatCount="indefinite"/>
+    <circle cx="128" cy="128" r="90" fill="none" stroke="url(#gd1)" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="128" cy="128" r="72" fill="none" stroke="#ffffff" stroke-opacity="0.9" stroke-width="10" stroke-linecap="round"/>
+    <g stroke="#77e3ff" stroke-width="4" stroke-linecap="round" opacity="0.9">
+      <path d="M80 116 Q 104 100 128 116"/>
+      <path d="M176 140 Q 152 156 128 140"/>
+      <path d="M116 80 Q 132 104 116 128"/>
+      <path d="M140 176 Q 124 152 140 128"/>
+      <path d="M92 150 Q 110 160 120 170"/>
+      <path d="M164 106 Q 146 96 136 86"/>
+    </g>
+    <g>
+      <circle cx="60" cy="128" r="10" fill="url(#dGlow)"/>
+      <circle cx="196" cy="128" r="10" fill="url(#dGlow)"/>
+      <circle cx="128" cy="60" r="10" fill="url(#dGlow)"/>
+      <circle cx="128" cy="196" r="10" fill="url(#dGlow)"/>
+      <circle cx="60" cy="128" r="6" fill="#ffffff"/>
+      <circle cx="196" cy="128" r="6" fill="#ffffff"/>
+      <circle cx="128" cy="60" r="6" fill="#ffffff"/>
+      <circle cx="128" cy="196" r="6" fill="#ffffff"/>
+    </g>
+  </g>
+</svg>

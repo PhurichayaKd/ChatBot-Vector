@@ -59,3 +59,52 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #a8a8a8;
 }
+
+.logo-appear {
+  animation: logoFadeIn 0.45s ease-out both;
+}
+
+@keyframes logoFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92) rotate(-3deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.logo-hover {
+  transition: transform 0.2s ease;
+}
+
+.logo-hover:hover {
+  transform: scale(1.03);
+}
+
+.logo-dark-filter {
+  filter: brightness(0) invert(1) opacity(0.92);
+}
+
+@keyframes oakTitleShimmer {
+  0% {
+    background-position: 0% 0;
+  }
+  100% {
+    background-position: 100% 0;
+  }
+}
+
+.oakbot-title {
+  position: relative;
+  display: inline-block;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  background-image: linear-gradient(120deg, #1d4ed8, #2563eb, #38bdf8);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: oakTitleShimmer 8s linear infinite alternate;
+}
